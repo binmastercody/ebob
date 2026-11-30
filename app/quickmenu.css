@@ -59,22 +59,18 @@
 .qm-done-tick svg { width: .75em; height: .75em; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .qm-chev { flex-shrink: 0; width: 1em; height: 1em; fill: none; stroke: rgba(255,255,255,.85); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
-.qm-link, .qm-pdf {
-  flex-shrink: 0; width: 2.9em; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+.qm-link {
+  flex-shrink: 0; width: 5em; margin: 0; padding: 0; font: 700 .8em/1.2 "DM Sans", Arial, sans-serif; display: inline-flex; align-items: center; justify-content: center;
   border: 0; border-left: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .16); color: #fff; cursor: pointer;
 }
-.qm-link:hover, .qm-pdf:hover, .qm-pdf[aria-expanded=true] { background: rgba(0, 0, 0, .32); }
-.qm-pdf { width: 3.1em; font: 700 .72em/1 "Outfit", system-ui, sans-serif; letter-spacing: .04em; }
-.qm-pdf:focus-visible { outline: 3px solid #fff; outline-offset: -5px; border-radius: 8px; }
-.qm-link svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.qm-link:hover { background: rgba(0, 0, 0, .32); }
 .qm-link.is-copied { background: var(--c-success, #18712F); color: #fff; }
 
-.qm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px 10px; border-top: 1px solid var(--c-border-soft, #E6E8EB); }
+.qm-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 14px 10px; border-top: 1px solid var(--c-border-soft, #E6E8EB); }
 .qm-foot a, .qm-foot button {
   padding: 4px 2px; border: 0; background: transparent; color: var(--c-primary, #5B3FA6); font: inherit; font-size: .9em; font-weight: 700; text-decoration: underline; cursor: pointer;
 }
 .qm-foot a:hover, .qm-foot button:hover { color: var(--c-primary-hover, #4A3289); }
-.qm-status { font-size: .9em; font-weight: 700; color: var(--c-success, #18712F); min-height: 1.2em; }
 
 /* wide screens: keep the Binventory window clear of the box */
 html.eg-emulator.qm-docked .page-wrap { margin-right: var(--qm-dock-w, 0px); max-width: min(1100px, calc(100vw - 32px - var(--qm-dock-w, 0px))); }
@@ -143,3 +139,29 @@ html.eg-reduce-motion .qm-welcome { transition: none; }
 html.qm-welcome-open #startupOverlay { visibility: hidden; }
 /* fit the visible width even when the emulator page is wider than a phone screen */
 .qm-welcome { right: auto; width: var(--qm-vw, 100%); box-sizing: border-box; }
+
+/* a lesson row: the lesson on top, its copy buttons underneath */
+.qm-row--lesson { flex-direction: column; }
+.qm-row--lesson .sg-acts { gap: 0; border-top: 1px solid rgba(255, 255, 255, .25); }
+.qm-row--lesson .sg-btn {
+  flex: 1 1 auto; min-height: 2.9em; padding: 0 .5em; border: 0; border-radius: 0; background: rgba(0, 0, 0, .18); color: #fff; font-size: .8em;
+}
+.qm-row--lesson .sg-btn + .sg-btn { border-left: 1px solid rgba(255, 255, 255, .25); }
+.qm-row--lesson .sg-btn:hover, .qm-row--lesson .sg-btn[aria-expanded=true] { background: rgba(0, 0, 0, .36); color: #fff; }
+.qm-row--lesson .sg-btn:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+.qm-row--lesson .sg-btn.is-copied { background: var(--c-success, #18712F); color: #fff; }
+
+/* Share a guide: pinned in the box, and on the welcome card */
+.qm-sharebar { flex-shrink: 0; padding: 10px 12px; border-top: 1px solid var(--c-border-soft, #E6E8EB); }
+.qm-panel.is-mini .qm-sharebar { display: none; }
+.qm-sharebtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 2.9em; padding: 0 1.2em;
+  border: 2px solid var(--c-primary, #5B3FA6); border-radius: 12px; background: #fff; color: var(--c-primary, #5B3FA6); cursor: pointer;
+  font: 700 1em/1 "DM Sans", Arial, sans-serif; white-space: nowrap;
+}
+.qm-sharebar .qm-sharebtn { width: 100%; }
+.qm-sharebtn svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.qm-sharebtn:hover { background: var(--c-primary-tint, #F0ECFA); }
+.qm-sharebtn:focus-visible { outline: 3px solid #312e81; outline-offset: 2px; }
+.qm-start-row { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 760px) { .qm-start-row { justify-content: center; } }

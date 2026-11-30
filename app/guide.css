@@ -538,12 +538,11 @@ html.eg-hc .eg-success-kicker { color: #000; }
 html.eg-hc.eg-scenario .ebob-tutorial-complete__check { background: #000; color: #fff; border-color: #000; }
 
 /* ========== PDF guide (Share menu, dialog); eg-picture-mode is the ?pdf=1 capture page ========== */
-.eg-share-btn { gap: .35em; }
 html.eg-picture-mode .eg-topbar, html.eg-picture-mode .inst-note { display: none !important; }
 html.eg-picture-mode #egPicMenu, html.eg-picture-mode .eg-pic-dlg { display: none !important; }
 
 .eg-pic-menu {
-  position: fixed; z-index: 7000; min-width: 14em; padding: .45em;
+  position: fixed; z-index: 2147483001; min-width: 14em; padding: .45em;
   background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border);
   border-radius: 12px; box-shadow: var(--c-shadow-lg);
 }
@@ -559,7 +558,7 @@ html.eg-picture-mode #egPicMenu, html.eg-picture-mode .eg-pic-dlg { display: non
 .eg-pic-item:hover, .eg-pic-item:focus { background: var(--c-primary-tint); color: var(--c-primary-strong); outline: none; }
 
 .eg-pic-dlg {
-  position: fixed; inset: 0; z-index: 7200; display: flex; align-items: center; justify-content: center;
+  position: fixed; inset: 0; z-index: 2147483002; display: flex; align-items: center; justify-content: center;
   background: rgba(40, 44, 56, .45); padding: 1rem;
 }
 .eg-pic-card {
@@ -574,6 +573,52 @@ html.eg-hc .eg-pic-menu { background: #fff; color: #000; border: 2px solid #000;
 html.eg-hc .eg-pic-menu-kicker { color: #000; }
 html.eg-hc .eg-pic-item { color: #000; background: #fff; }
 html.eg-hc .eg-pic-item:hover, html.eg-hc .eg-pic-item:focus { background: #000; color: #fff; }
-html.eg-hc .eg-share-btn, html.eg-hc .hm-share { color: #000; border-color: #000; background: #fff; }
+html.eg-hc .sg-btn { color: #000; border-color: #000; background: #fff; }
 html.eg-hc .eg-pic-card { background: #fff; color: #000; border: 3px solid #000; }
 html.eg-hc .eg-pic-dlg { background: rgba(0,0,0,.55); }
+
+/* ========== Share a guide: copy buttons (everywhere) and the searchable list ========== */
+.sg-acts { display: flex; align-items: stretch; gap: .4rem; }
+.sg-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 .8em; box-sizing: border-box;
+  border: 2px solid var(--c-primary); border-radius: 10px; background: var(--c-surface); color: var(--c-primary);
+  font: 700 .9em/1.15 "DM Sans", Arial, sans-serif; white-space: nowrap; cursor: pointer;
+}
+.sg-btn:hover, .sg-btn[aria-expanded=true] { background: var(--c-primary); color: #fff; }
+.sg-btn:focus-visible { outline: 3px solid var(--c-primary-strong); outline-offset: 2px; }
+.sg-btn--more { border-color: var(--c-border-control); color: var(--c-text); }
+.sg-btn.is-copied { background: var(--c-success); border-color: var(--c-success); color: #fff; }
+.eg-toolbar .sg-acts { gap: .35em; }
+.eg-toolbar .sg-btn { min-height: 2.5em; }
+.sg-narrow { display: none; }
+.sg-tight .sg-btn[data-sg], .sg-tight .sg-wide { display: none; }
+.sg-tight .sg-narrow { display: inline; }
+
+.sg-dlg {
+  position: fixed; inset: 0 auto auto 0; width: var(--qm-vw, 100%); height: 100%; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
+  background: rgba(40, 44, 56, .5); font-family: "DM Sans", "Segoe UI", Arial, sans-serif; font-size: calc(16px * var(--eg-scale, 1));
+}
+.sg-card {
+  display: flex; flex-direction: column; width: min(60em, 100%); max-height: 100%; height: 46em; box-sizing: border-box; overflow: hidden;
+  background: var(--c-surface); color: var(--c-text); border-radius: 16px; border-top: 5px solid var(--c-primary); box-shadow: var(--c-shadow-lg);
+}
+.sg-head { flex: none; padding: 1em 1.2em .9em; border-bottom: 1px solid var(--c-border-soft); background: var(--c-primary-tint); }
+.sg-title-row { display: flex; align-items: center; gap: .8em; }
+.sg-title { flex: 1; margin: 0; font: 700 1.35em/1.2 "Outfit", system-ui, sans-serif; color: var(--c-primary-strong); }
+.sg-search {
+  width: 100%; box-sizing: border-box; margin-top: .7em; min-height: 2.9em; padding: 0 .9em; border: 2px solid var(--c-border-control); border-radius: 10px;
+  background: #fff; color: var(--c-text); font: 400 1em/1.2 "DM Sans", Arial, sans-serif;
+}
+.sg-search:focus { outline: 3px solid var(--c-primary-line); border-color: var(--c-primary); }
+.sg-list { flex: 1; min-height: 0; overflow: auto; padding: .4em 1.2em 1.2em; }
+.sg-group { margin: 1.1em 0 .3em; font: 700 1em/1.3 "Outfit", system-ui, sans-serif; color: var(--c-primary-strong); }
+.sg-rows { list-style: none; margin: 0; padding: 0; }
+.sg-row { display: flex; align-items: center; gap: 1em; padding: .55em 0; border-top: 1px solid var(--c-border-soft); }
+.sg-name { flex: 1; min-width: 0; display: flex; font-weight: 600; line-height: 1.3; }
+.sg-num { flex: none; width: 3em; color: var(--c-primary); font-weight: 800; font-variant-numeric: tabular-nums; }
+.sg-none { padding: 2em 0; text-align: center; color: var(--c-muted); }
+@media (max-width: 860px) { .sg-row { flex-direction: column; align-items: stretch; gap: .5em; } .sg-row .sg-btn { flex: 1 1 auto; padding: 0 .45em; white-space: normal; } }
+html.eg-hc .sg-btn--more, html.eg-hc .sg-search { border-color: #000; color: #000; }
+html.eg-hc .sg-btn:hover, html.eg-hc .sg-btn.is-copied { background: #000; color: #fff; }
+html.eg-hc .sg-card { border: 3px solid #000; }
+html.eg-hc .sg-title, html.eg-hc .sg-group, html.eg-hc .sg-num { color: #000; }
