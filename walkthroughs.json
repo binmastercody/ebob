@@ -1,0 +1,186 @@
+{
+  "guide": "Binventory 1.0 Guide",
+  "link": "emulator.html?lesson={id}",
+  "walkthroughs": [
+    {
+      "id": "plan",
+      "title": "Before you install",
+      "kind": "setup"
+    },
+    {
+      "id": "install",
+      "title": "Install on the main PC (Server/Host)",
+      "kind": "setup"
+    },
+    {
+      "id": "network-install",
+      "title": "Install on another PC (Client)",
+      "kind": "setup"
+    },
+    {
+      "id": "install-import",
+      "title": "Install on the main PC with a project file",
+      "kind": "setup"
+    },
+    {
+      "id": "tour",
+      "title": "First launch: a quick tour",
+      "kind": "setup"
+    },
+    {
+      "id": "system-setup",
+      "title": "Choose system settings",
+      "kind": "setup"
+    },
+    {
+      "id": "site-setup",
+      "title": "Name your site",
+      "kind": "setup"
+    },
+    {
+      "id": "sensor-network",
+      "title": "Add a sensor network",
+      "kind": "setup"
+    },
+    {
+      "id": "add-vessel",
+      "title": "Add a vessel",
+      "kind": "setup"
+    },
+    {
+      "id": "more-vessels",
+      "title": "Add similar vessels quickly",
+      "kind": "setup"
+    },
+    {
+      "id": "vessel-shape",
+      "title": "Configure a vessel: size and shape",
+      "kind": "setup"
+    },
+    {
+      "id": "vessel-contents",
+      "title": "Configure the contents (density)",
+      "kind": "setup"
+    },
+    {
+      "id": "measure",
+      "title": "Take a reading",
+      "kind": "setup"
+    },
+    {
+      "id": "level-alarms",
+      "title": "Set a level alarm",
+      "kind": "alerts"
+    },
+    {
+      "id": "email-setup",
+      "title": "Connect your email server",
+      "kind": "alerts"
+    },
+    {
+      "id": "contacts",
+      "title": "Add an email contact",
+      "kind": "alerts"
+    },
+    {
+      "id": "email-alerts",
+      "title": "Email someone when a vessel alarms",
+      "kind": "alerts"
+    },
+    {
+      "id": "vessel-details",
+      "title": "See a vessel's details",
+      "kind": "readings"
+    },
+    {
+      "id": "groups",
+      "title": "Group vessels together",
+      "kind": "readings"
+    },
+    {
+      "id": "schedules",
+      "title": "Measure on a schedule",
+      "kind": "readings"
+    },
+    {
+      "id": "temporary-group",
+      "title": "Show only some vessels",
+      "kind": "readings"
+    },
+    {
+      "id": "inventory-report",
+      "title": "Print an inventory report",
+      "kind": "reports"
+    },
+    {
+      "id": "history-report",
+      "title": "See a vessel's level history",
+      "kind": "reports"
+    },
+    {
+      "id": "site-status-report",
+      "title": "Email a site status report",
+      "kind": "reports"
+    },
+    {
+      "id": "users",
+      "title": "Add a user",
+      "kind": "admin"
+    },
+    {
+      "id": "export",
+      "title": "Back up your system",
+      "kind": "admin"
+    },
+    {
+      "id": "upgrade",
+      "title": "Upgrade Binventory",
+      "kind": "admin"
+    },
+    {
+      "id": "install-site",
+      "title": "Add a site",
+      "kind": "advanced"
+    },
+    {
+      "id": "install-external-sql",
+      "title": "Use an external SQL Server",
+      "kind": "advanced"
+    },
+    {
+      "id": "ts-comm-error",
+      "title": "A vessel shows Communications Error",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "ts-readings-wrong",
+      "title": "My readings look wrong",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "ts-no-schedule",
+      "title": "My scheduled readings are not happening",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "ts-no-email",
+      "title": "I am not getting email alerts",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "ts-pending-unknown",
+      "title": "A vessel is stuck on Pending or Unknown",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "ts-db-read-only",
+      "title": "A vessel shows Database Read Only",
+      "kind": "troubleshooting"
+    },
+    {
+      "id": "ts-installer",
+      "title": "The installer shows an error",
+      "kind": "troubleshooting"
+    }
+  ]
+}
