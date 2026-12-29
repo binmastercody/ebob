@@ -2,7 +2,8 @@
    built by tools/build-pdfs.mjs). The same buttons appear in the menu box, the full lesson list, the
    lesson top bar and the "Share a guide" list: Copy guide link, Copy PDF link, and More (copy both,
    open, download or email the PDF). Copying is one click: the button says Copied, nothing pops up.
-   Any element with data-sharelist opens the Share a guide list. */
+   Any element with data-sharelist opens the PDF guides list: one Open button per guide, which opens the PDF
+   and copies its link in the same click. */
 (function () {
     "use strict";
     var LS = window.EbobLessons;
@@ -76,7 +77,7 @@
         if (!live) { live = document.createElement("div"); live.className = "eg-ui eg-sr-only"; live.setAttribute("role", "status"); document.body.appendChild(live); }
         live.textContent = ""; setTimeout(function () { live.textContent = t; }, 30);
     }
-    function copyText(text) {
+    function copyText(text, now) {
         function legacy() {
             return new Promise(function (ok, fail) {
                 var was = document.activeElement, ta = document.createElement("textarea");
@@ -87,16 +88,17 @@
                 r ? ok() : fail();
             });
         }
+        if (now) return legacy().catch(function () { return navigator.clipboard.writeText(text); });
         if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(legacy);
         return legacy();
     }
-    function copyFrom(b, text) {
-        copyText(text).then(function () {
+    function copyFrom(b, text, now) {
+        copyText(text, now).then(function () {
             if (b.__label == null) { b.__label = b.innerHTML; b.style.minWidth = b.offsetWidth + "px"; } /* keep the button the same width */
-            b.classList.add("is-copied"); b.textContent = "Copied"; say("Copied");
+            b.classList.add("is-copied"); b.textContent = "Copied"; say(now ? "PDF opened, link copied" : "Copied");
             clearTimeout(b.__t);
             b.__t = setTimeout(function () { b.classList.remove("is-copied"); b.innerHTML = b.__label; b.style.minWidth = ""; b.__label = null; }, 1800);
-        }, function () { window.prompt("Copy this:", text.replace(/\r\n/g, "  ")); });
+        }, function () { if (!now) window.prompt("Copy this:", text.replace(/\r\n/g, "  ")); });
     }
 
     /* ---------- open, download, email ---------- */
@@ -142,6 +144,13 @@
         closeMenu();
         if (!it) return;
         if (act === "guide" || act === "pdf" || act === "both") { try { from.focus(); } catch (e) {} copyFrom(from, textFor(it, act)); return; }
+        if (act === "openpdf") {
+            /* copy first: once the PDF's tab is in front, the browser no longer lets this page copy */
+            try { from.focus({ preventScroll: true }); } catch (e) {}
+            copyFrom(from, url(it.pdf), true);
+            window.open(it.pdf, "_blank", "noopener");
+            return;
+        }
         if (act === "open") { window.open(it.pdf, "_blank", "noopener"); return; }
         download(it);
         if (act === "download") { showDialog("Done. The PDF guide “" + pdfName(it) + "” is in your Downloads folder.", it); return; }
@@ -202,8 +211,8 @@
                 return words.every(function (w) { return hay.indexOf(w) >= 0; });
             });
             n += hits.length;
-            return hits.length ? '<h3 class="sg-group">' + g.num + ". " + esc(g.title) + '</h3><ul class="sg-rows">' + hits.map(function (it) {
-                return '<li class="sg-row"><span class="sg-name"><span class="sg-num">' + it.num + "</span>" + esc(it.title) + "</span>" + actions(it.id, { both: true }) + "</li>";
+            return hits.length ? '<h3 class="sg-group">' + esc(g.title) + '</h3><ul class="sg-rows">' + hits.map(function (it) {
+                return '<li class="sg-row"><span class="sg-name">' + esc(it.title.replace(/ \(PDF\)$/, "")) + "</span>" + btn(it, "openpdf", "Open") + "</li>";
             }).join("") + "</ul>" : "";
         }).join("");
         return { n: n, html: html || '<p class="sg-none">No guides match. Try vessel, alarm, email, report or install.</p>' };
@@ -220,8 +229,9 @@
         sg = document.createElement("div");
         sg.className = "eg-ui sg-dlg";
         sg.innerHTML = '<div class="sg-card" role="dialog" aria-modal="true" aria-labelledby="sgTitle">' +
-            '<div class="sg-head"><div class="sg-title-row"><h2 class="sg-title" id="sgTitle">Share a guide</h2><button type="button" class="sg-btn sg-close">Close</button></div>' +
-            '<input type="search" class="sg-search" aria-label="Search guides" placeholder="Search, for example: density, alarm, install" autocomplete="off"></div>' +
+            '<div class="sg-head"><div class="sg-title-row"><h2 class="sg-title" id="sgTitle">PDF guides</h2><button type="button" class="sg-btn sg-close" aria-label="Close">&#10005;</button></div>' +
+            '<p class="sg-hint">Open also copies the link, ready to paste.</p>' +
+            '<input type="search" class="sg-search" aria-label="Search guides" placeholder="Search" autocomplete="off"></div>' +
             '<div class="sg-list" tabindex="-1"></div></div>';
         document.body.appendChild(sg);
         var inp = sg.querySelector(".sg-search"), list = sg.querySelector(".sg-list");
@@ -239,7 +249,7 @@
             else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
         });
         draw();
-        setTimeout(function () { inp.focus(); }, 0);
+        if (!matchMedia("(hover: none)").matches) setTimeout(function () { inp.focus(); }, 0); else sg.querySelector(".sg-close").focus();   /* no keyboard popping up on phones */
     }
 
     /* ---------- lesson top bar ---------- */
