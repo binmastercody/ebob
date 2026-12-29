@@ -29,7 +29,7 @@ Open `index.html` in a browser (it opens the practice screen, see below). Everyt
 
 ## Sharing (`app/share.js`)
 - **PDF guides** (on the home list) opens one searchable list of every guide. Each row has one button, **Open**: it opens the PDF and copies its link in the same click. Any element with `data-sharelist` opens the list.
-- The share button in the red bar has the same buttons for the open lesson. When the lesson title needs the room they fold into one **Share** button. Copying is one click: the button says Copied and nothing pops up.
+- **Open PDF** in the red bar does the same for the open lesson.
 - Links are always to the public site, even when copied from a local copy.
 
 ## PDF guides (every lesson)

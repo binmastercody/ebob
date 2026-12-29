@@ -56,7 +56,7 @@
         '<header id="sbBar">' +
             '<a id="sbLogo" href="' + HOME + '" aria-label="BinMaster guides: home"><img src="assets/branding/binmaster-white.png" alt="BinMaster" width="256" height="60"></a>' +
             '<span class="sb-sp"></span>' +
-            (lesson ? '<button type="button" class="sb-barbtn" id="sbShare" data-share="' + esc(lesson.id) + '" aria-haspopup="menu" aria-expanded="false" aria-label="Share this guide">' + SHARE + '<span>Share</span></button>' : "") +
+            (lesson ? '<button type="button" class="sb-barbtn" id="sbShare" data-sg="openpdf" data-sg-id="' + esc(lesson.id) + '" title="Opens the PDF of this guide and copies its link">' + SHARE + '<span>Open PDF</span></button>' : "") +
             '<button type="button" class="sb-barbtn" id="sbDisplay" aria-label="Text size and pace"><span class="sb-aa" aria-hidden="true">Aa</span></button>' +
         "</header>" +
         '<button type="button" class="sb-arrow" id="sbArrowPrev" data-sb="back" aria-label="Back" disabled><svg width="22" height="36" viewBox="0 0 22 36" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4L4 18l14 14"/></svg></button>' +

@@ -203,3 +203,6 @@ html.sb-on #appShell .title { white-space: nowrap; overflow: hidden; text-overfl
 /* a narrow card: the taskbar keeps its clock inside by leaving out the small icons beside it */
 .win-taskbar-wrap { container-type: inline-size; }
 @container (max-width: 440px) { html.sb-on .win-taskbar-tray-ico, html.sb-on .win-taskbar-chevron { display: none; } }
+/* Open PDF: says so on phones too, and Copied for a moment after a click */
+#sbShell #sbShare > span { display: inline; }
+#sbShare.is-copied { justify-content: center; }
