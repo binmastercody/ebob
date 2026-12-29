@@ -92,14 +92,14 @@
     } });
 
     /* ---------------- home list ---------------- */
-    function row(label, attrs, extra) {
+    function listRow(label, attrs, extra) {
         return '<a class="sb-row" ' + attrs + "><span>" + label + "</span>" + (extra || "") + CHEV + "</a>";
     }
     function renderHome() {
         var S = window.EbobShare; if (!S) return;
         $("sbLists").innerHTML =
-            '<div class="sb-list">' + S.CHOICES.map(function (c) { return row(esc(c.title), 'href="#" data-sb-choice="' + c.id + '"'); }).join("") + "</div>" +
-            '<div class="sb-list">' + row("PDF guides", 'href="#" data-sharelist') + row("Practice on my own", 'href="emulator.html?tutorial=free-mode&free=1"') + "</div>" +
+            '<div class="sb-list">' + S.CHOICES.map(function (c) { return listRow(esc(c.title), 'href="#" data-sb-choice="' + c.id + '"'); }).join("") + "</div>" +
+            '<div class="sb-list">' + listRow("PDF guides", 'href="#" data-sharelist') + listRow("Practice on my own", 'href="emulator.html?tutorial=free-mode&free=1"') + "</div>" +
             '<p class="sb-fine">A practice copy of Binventory Workstation 1.0. Nothing you do here changes a real system.</p>';
     }
     function renderChoice(id) {
@@ -110,8 +110,8 @@
         $("sbListTitle").textContent = c.title;
         $("sbListBody").innerHTML = '<div class="sb-list">' + c.ids.map(function (lid) {
             var l = LS.byId(lid); if (!l) return "";
-            return row(esc(l.title) + (l.desc ? "<small>" + esc(l.desc) + "</small>" : ""), 'href="' + hrefOf(l) + '"', done[l.id] ? CHECK : "");
-        }).join("") + "</div>" + (c.pdf ? '<div class="sb-list">' + row(esc(c.pdf.title) + "<small>" + esc(c.pdf.blurb) + "</small>", 'href="' + c.pdf.href + '" target="_blank" rel="noopener"') + "</div>" : "");
+            return listRow(esc(l.title) + (l.desc ? "<small>" + esc(l.desc) + "</small>" : ""), 'href="' + hrefOf(l) + '"', done[l.id] ? CHECK : "");
+        }).join("") + "</div>" + (c.pdf ? '<div class="sb-list">' + listRow(esc(c.pdf.title) + "<small>" + esc(c.pdf.blurb) + "</small>", 'href="' + c.pdf.href + '" target="_blank" rel="noopener"') + "</div>" : "");
         return true;
     }
     function setMode(m) {

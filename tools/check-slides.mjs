@@ -43,6 +43,27 @@ const LESSONS = (await probe.evaluate(() => EbobLessons.lessons.map((l) => ({
     : l.scenario ? 'emulator.html?tutorial=' + l.scenario + '&fresh=1' : 'emulator.html?tutorial=free-mode&lesson=' + l.id
 })))).filter((l) => !ONLY || ONLY.includes(l.id));
 await probe.close();
+/* the home page: five choices, each opens a list whose lessons are real links; PDF guides and free practice open */
+const homeBad = [];
+if (!arg('only', '')) for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const h = await browser.newPage({ viewport: vp }); h.on('pageerror', (e) => homeBad.push('JS ' + e.message));
+  for (const u of ['', 'emulator.html?menu=1', 'lessons.html']) {
+    await h.goto(BASE + (u || 'index.html')); await h.waitForSelector('[data-sb-choice]', { timeout: 15000 }).catch(() => homeBad.push(vp.width + ' ' + (u || 'index') + ': no choices'));
+  }
+  const ids = await h.$$eval('[data-sb-choice]', (l) => l.map((e) => e.getAttribute('data-sb-choice')));
+  if (ids.length !== 5) homeBad.push(vp.width + ': ' + ids.length + ' choices');
+  for (const id of ids) {
+    await h.click('[data-sb-choice="' + id + '"]');
+    const n = await h.$$eval('#sbListBody a[href]', (l) => l.filter((e) => e.getClientRects().length).length);
+    if (!n) homeBad.push(vp.width + ' ' + id + ': empty list'); else console.log('home ' + vp.width + ' ' + id + ': ' + n + ' links');
+    await h.click('#sbList .sb-back');
+  }
+  await h.click('#sbLists [data-sharelist]'); await h.waitForSelector('.sg-dlg', { timeout: 5000 }).catch(() => homeBad.push(vp.width + ': PDF guides did not open'));
+  await h.goto(BASE + 'emulator.html?tutorial=free-mode&free=1'); await h.waitForSelector('#vesselGrid .vessel', { timeout: 20000 }).catch(() => homeBad.push(vp.width + ': free practice did not open'));
+  await h.close();
+}
+console.log(homeBad.length ? 'FAIL home\n       ' + homeBad.join('\n       ') : 'ok   home page');
+if (process.argv.includes('--home')) { await browser.close(); process.exit(homeBad.length ? 1 : 0); }
 
 async function run(lesson, size) {
   const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height }, isMobile: size.isMobile, hasTouch: true, deviceScaleFactor: 1 });
@@ -213,4 +234,4 @@ fs.mkdirSync(path.join(ROOT, 'tools', 'out'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'tools', 'out', arg('out', 'slides-check') + '.json'), JSON.stringify(results, null, 1));
 const bad = results.filter((r) => r.problems.length || r.errors.length);
 console.log('\n' + (results.length - bad.length) + ' of ' + results.length + ' passed');
-process.exit(bad.length ? 1 : 0);
+process.exit(bad.length || homeBad.length ? 1 : 0);
