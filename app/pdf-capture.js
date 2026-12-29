@@ -1,11 +1,11 @@
 /* PDF capture. Used only by tools/build-pdfs.mjs, which opens a lesson page with ?pdf=1,
    gives the page window.__ebobPdfShot(box) (a real browser screenshot of that area) and calls
    EbobPdfCapture.driveSelf(). The lesson runs itself step by step; each step is pictured with
-   the red circle on it. Does nothing on a normal visit. */
+   the red circle on it. On a normal visit it only lends the slideshow its step functions. */
 (function () {
     "use strict";
     var LS = window.EbobLessons;
-    if (!LS || new URLSearchParams(location.search).get("pdf") !== "1") return;
+    if (!LS) return;
 
     function qs() { return new URLSearchParams(location.search); }
     function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -148,7 +148,8 @@
             }
             return "type";
         }
-        if (/press enter/i.test(step.message || "")) {
+        /* "Click Open (or press Enter)": click it */
+        if (/press enter/i.test(step.message || "") && !(/^click/i.test(step.message) && step.selector && doc.querySelector(step.selector))) {
             fireEnter(doc.querySelector(step.input || "#cmdInput") || doc.querySelector(step.selector || ""));
             return "enter";
         }
@@ -182,6 +183,8 @@
             await until(function () { return window.__ebobNativeTutorial && window.__ebobNativeTutorial.state() && window.__ebobNativeTutorial.state().total; }, 90000);
             for (var j = 0; j < n; j++) {
                 await until(function () { var s = window.__ebobNativeTutorial.state(); return s && s.index === j; }, 30000);
+                /* not the loading screen: picture the step once its item is there */
+                try { await until(function () { return !window.EbobGuide.circled || window.EbobGuide.circled(); }, 20000); } catch (e) {}
                 await sleep(500);
                 var ni = stepInfo(l, j);
                 out.push({ title: ni.title, html: ni.html, file: await shoot() });
@@ -225,5 +228,6 @@
         return out;
     }
 
-    window.EbobPdfCapture = { driveSelf: driveSelf, cropBox: cropBox };
+    /* actNative, fireEnter and clickRing also drive the slideshow for the two troubleshooting scenarios (app/guide.js) */
+    window.EbobPdfCapture = { driveSelf: driveSelf, cropBox: cropBox, actNative: actNative, fireEnter: fireEnter, clickRing: clickRing };
 })();

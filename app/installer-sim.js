@@ -7,6 +7,13 @@
  */
 (function () {
     "use strict";
+    var gen = 0, undo = null;
+    /* start the installer over (the guide's slideshow going back): take the window away and build it again */
+    function restart() { if (undo) undo(); build(); }
+    function build() {
+    var mine = ++gen;
+    /* timers of an earlier build do nothing */
+    function setTimeout(fn, ms) { return window.setTimeout(function () { if (mine === gen) fn(); }, ms); }
     var TXT = window.EbobInstallerText || { license: "", siteDesc: "" };
     var sp = new URLSearchParams(location.search);
     var lesson = window.EbobLessons && sp.get("lesson") ? window.EbobLessons.byId(sp.get("lesson")) : null;
@@ -29,7 +36,8 @@
         shellId: "instShell",
         waitText: "Waiting for the installer",
         refit: function () { if (window.__instReady) fit(); },
-        ready: function () { return !!window.__instReady; }
+        ready: function () { return !!window.__instReady; },
+        reset: function () { restart(); window.EbobClock.pass(700); return true; }
     };
 
     function $(id) { return document.getElementById(id); }
@@ -570,6 +578,10 @@
         var zw = comp ? (window.innerWidth - 40 - dockW) / 560 : (window.innerWidth * 0.6) / 560;
         var z = Math.min((window.innerHeight - top - 40) / 482, zw, 1.45);
         z = Math.max(0.8, Math.round(z * 100) / 100);
+        /* slideshow shell (app/slides.js): the window fits the practice area, also on a phone */
+        var sbs = window.EbobSlides && window.EbobSlides.stage ? window.EbobSlides.stage() : null;
+        if (sbs && sbs.w > 0 && sbs.h > 0) { comp = false; dockW = 0; z = Math.max(0.3, Math.floor(Math.min((sbs.w - 16) / 560, (sbs.h - 16) / 482, 1.45) * 100) / 100); }
+        if (sbs && document.documentElement.classList.contains("sb-fit")) z = Math.floor(Math.min(sbs.w / 560, sbs.h / 482) * 1000) / 1000;
         Z = z;
         $("instShell").style.zoom = z;
         /* the margin is inside the zoom, so divide to get dockW screen pixels */
@@ -597,6 +609,7 @@
         }
     }
     window.addEventListener("resize", fit);
+    undo = function () { window.removeEventListener("resize", fit); window.__instReady = false; desk.remove(); };
     setTimeout(function () {
         fit();
         window.__instReady = true;
@@ -607,4 +620,6 @@
     }, 250);
 
     window.EbobInstaller = { state: S, page: function () { return S.page; }, open: function () { return !S.closed && !S.rebooting; }, dialog: function () { return !!$("mbLayer").firstChild; } };
+    }
+    build();
 })();

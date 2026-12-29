@@ -9,6 +9,7 @@
     var LS = window.EbobLessons;
     var sp = new URLSearchParams(location.search);
     if (!LS || sp.get("lesson") || String(sp.get("tutorial") || "").toLowerCase() !== "free-mode") return;
+    if (document.documentElement.classList.contains("sb-on")) return; /* the home list in app/slides.js replaces this box */
 
     var S = window.EbobShare, CHOICES = S.CHOICES; /* the five choices live in share.js: the Share a guide list uses them too */
     var PKEY = "ebob-guide-progress", MINI_KEY = "ebob-qm-mini";

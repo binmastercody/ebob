@@ -16,6 +16,8 @@
 } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="app/guide.css">
+<link rel="stylesheet" href="app/slides.css">
+<script src="app/clock.js"></script>
 </head>
 <body>
 <a class="eg-skip" href="#docMain">Skip to the lesson</a>
@@ -46,11 +48,12 @@
 </main>
 <script src="app/display.js"></script>
 <script src="app/lessons.js"></script>
+<script src="app/slides.js"></script>
 <script>
 (function () {
   "use strict";
   var LS = window.EbobLessons, D = window.EbobDisplay, PKEY = "ebob-guide-progress";
-  D.buildToolbar(document.getElementById("top"));
+  if (!(window.EbobSlides && window.EbobSlides.on)) D.buildToolbar(document.getElementById("top"));
   var id = new URLSearchParams(location.search).get("lesson");
   var lesson = LS.byId(id);
   if (!lesson || !lesson.doc) { location.replace("emulator.html?menu=1"); return; }
@@ -71,9 +74,11 @@
     dots.appendChild(li);
   });
   $("docBar").setAttribute("aria-valuemax", n);
+  var SB = window.EbobSlides && window.EbobSlides.on ? window.EbobSlides : null;
   function go(k, focus) {
     i = Math.max(0, Math.min(n - 1, k));
     var s = steps[i];
+    if (SB) SB.show(i, { title: s.title, html: s.html, last: i === n - 1 });
     $("docCount").textContent = "Step " + (i + 1) + " of " + n;
     $("docBar").setAttribute("aria-valuenow", i + 1);
     $("docFill").style.width = ((i + 1) / n * 100) + "%";
@@ -86,12 +91,13 @@
     });
     $("docBack").disabled = i === 0;
     $("docNext").querySelector("span").textContent = i === n - 1 ? "Finish lesson" : "Next";
-    if (focus !== false) $("docStepTitle").focus({ preventScroll: false });
+    if (focus !== false && !SB) $("docStepTitle").focus({ preventScroll: false });
   }
   function finish() {
     var p = {}; try { p = JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch (e) {}
     p[lesson.id] = Date.now(); try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch (e) {}
     var list = LS.lessons, at = list.indexOf(lesson), next = list[at + 1] || null;
+    if (SB) { SB.finish({ outro: lesson.outro, next: next ? { title: next.title, href: href(next) } : null, again: href(lesson) }); return; }
     var ov = document.createElement("div");
     ov.className = "eg-success";
     ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "egSuccessTitle");
@@ -115,6 +121,9 @@
     if (e.key === "ArrowRight") { e.preventDefault(); $("docNext").click(); }
     else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); go(i - 1); }
   });
+  if (SB) SB.start({ title: lesson.title, lessonId: lesson.id, total: n,
+    step: function () { if (i === n - 1) finish(); else go(i + 1); },
+    reset: function () { go(0); } });
   go(0, false);
 })();
 </script>

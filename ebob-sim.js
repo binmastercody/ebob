@@ -1,6 +1,14 @@
 (function () {
     "use strict";
 
+    /* Timers belong to one run of the sample site: after __ebobSimReset (the guide going back) the old ones do nothing. */
+    var simGen = 0;
+    /* where the practice screen ends: the guide may give it only a part of the window (app/slides.js) */
+    function area() { return window.EbobSlides && window.EbobSlides.stage ? window.EbobSlides.stage() : null; }
+    function screenRight() { var a = area(); return a ? a.l + a.w : window.innerWidth; }
+    function screenBottom() { var a = area(); return a ? a.t + a.h : window.innerHeight; }
+    function setTimeout(fn, ms) { var g = simGen; return window.setTimeout(function () { if (g === simGen) fn(); }, ms); }
+
     /** Legacy key; storage is cleared on load and not written (session-only state). */
     var STORAGE_KEY = "ebobSimState.v1";
     var GRID_SIZE = 16;
@@ -1062,6 +1070,13 @@
         });
     }
 
+    /* many silos measuring at once: draw the grid once for all of them, not once each */
+    var gridDrawT = 0;
+    function renderGridSoon() {
+        if (gridDrawT) return;
+        gridDrawT = window.setTimeout(function () { gridDrawT = 0; renderGrid(); }, 0);
+    }
+
     function runGenericMeasurement(v, opts) {
         opts = opts || {};
         clearMeasureSimulation(v);
@@ -1070,7 +1085,7 @@
 
         v.status = statusStringForDashboard(sid, 90);
         saveState();
-        renderGrid();
+        renderGridSoon();
 
         var mid = simulateMiddleMeasurementStatus(sid);
         var finish = function () {
@@ -1078,7 +1093,7 @@
             v.status = defaultIdleStatusForSensorType(sid);
             v.lastMeasurement = new Date().toLocaleString();
             saveState();
-            renderGrid();
+            renderGridSoon();
             v._measureTimers = null;
             if (typeof opts.onDone === "function") opts.onDone();
             if (!opts.silent) toast("Measurement complete — " + v.name);
@@ -1093,7 +1108,7 @@
             setTimeout(function () {
                 v.status = mid;
                 saveState();
-                renderGrid();
+                renderGridSoon();
             }, 280)
         );
         v._measureTimers.push(setTimeout(finish, 750));
@@ -3195,6 +3210,8 @@
      * PNGs copied from eBobWorkstation/Resources into assets/vessel-types/.
      */
     var VESSEL_TYPE_IMAGE_BASE = "assets/vessel-types/";
+    /* the guide loads these ahead (app/slides.js): a step that shows a drawing must not find it still loading */
+    window.__ebobDrawings = function () { return Object.keys(VESSEL_TYPE_IMAGE_FILE).map(function (k) { return VESSEL_TYPE_IMAGE_BASE + VESSEL_TYPE_IMAGE_FILE[k]; }); };
 
     var VESSEL_TYPE_IMAGE_FILE = {
         1: "01_VerticalCylinder_.PNG",
@@ -13139,8 +13156,8 @@
             var pad = 6;
             var hLeft = Math.max(4, rect.left - pad);
             var hTop = Math.max(4, rect.top - pad);
-            var hW = Math.min(window.innerWidth - hLeft - 4, rect.width + pad * 2);
-            var hH = Math.min(window.innerHeight - hTop - 4, rect.height + pad * 2);
+            var hW = Math.min(screenRight() - hLeft - 4, rect.width + pad * 2);
+            var hH = Math.min(screenBottom() - hTop - 4, rect.height + pad * 2);
             dom.circle.classList.add("is-rect");
             dom.circle.style.left = hLeft + "px";
             dom.circle.style.top = hTop + "px";
@@ -13150,7 +13167,7 @@
             var rectLeftX = hLeft - pointerW - 10;
             var rectRightX = hLeft + hW + 10;
             var canLeft = rectLeftX >= (window.__ebobPointerMinX || 4);
-            var canRight = rectRightX + pointerW <= window.innerWidth - 4;
+            var canRight = rectRightX + pointerW <= screenRight() - 4;
             var useLeft =
                 pointerSide === "left"
                     ? canLeft
@@ -13491,6 +13508,42 @@
             siteId: spec.siteId || "st1"
         });
     };
+    /* eBob guide slideshow (app/slides.js): puts the sample site, or the troubleshooting scenario, back the way it was
+       when the page opened, so the guide can do the earlier steps again */
+    window.__ebobSimReset = function () {
+        simGen++;   /* timers still waiting from before no longer count */
+        stopDbReadOnlyTutorial();
+        dbReadOnlyTutorial = null;
+        pendingUnknownTutorial = null;
+        try { closeMenus(); } catch (e) {}
+        try { closeAppModal(); } catch (e) {}
+        try { closeNonAppBackdropsForExit(); } catch (e) {}
+        document.querySelectorAll(".backdrop.show").forEach(function (el) { el.classList.remove("show"); el.setAttribute("aria-hidden", "true"); });
+        ["winStartMenu", "winSearchFlyout", "winStartBackdrop", "svcCtxMenu", "taskbarJumpList"].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; });
+        var pw = document.getElementById("pageWrap"), desk = document.getElementById("simDesktop"), shell = document.getElementById("appShell");
+        if (pw) pw.classList.remove("page-wrap--desktop-mode", "startup-sequence-active");
+        if (desk) { desk.hidden = true; desk.setAttribute("aria-hidden", "true"); desk.classList.remove("sim-desktop--leaving", "sim-desktop--entering"); }
+        if (shell) shell.classList.remove("app-shell--minimized");
+        var t = document.getElementById("toast"); if (t) t.classList.remove("show");
+        /* text left in the practice Windows (Start search, Command Prompt) would finish those steps by itself */
+        if (desk) desk.querySelectorAll("input").forEach(function (e) { if (e.type !== "checkbox" && e.type !== "radio") { e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); } });
+        ["winStartSearch", "cmdInput"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.value = ""; e.dispatchEvent(new Event("input", { bubbles: true })); } });
+        /* the shared window keeps the look (and the content) of what it last showed: a leftover Terminal would count as open */
+        var ms = document.getElementById("appModalShell"), mb = document.getElementById("appModalBody");
+        if (ms) [].slice.call(ms.classList).forEach(function (c) { if (/^modal-/.test(c) && c !== "modal-lg") ms.classList.remove(c); });
+        if (mb) mb.innerHTML = "";
+        document.querySelectorAll(".backdrop select").forEach(function (s) {
+            var d = -1; [].forEach.call(s.options, function (o, i) { if (o.defaultSelected) d = i; });
+            s.selectedIndex = d < 0 && s.size < 2 ? 0 : d;
+        });
+        clearTutorialScenarioState();
+        if (window.EbobClock) window.EbobClock.seed(0);   /* the same sample readings as when the page opened */
+        loadState();
+        applyAutoLoginSessionIfEnabled();
+        refreshUI();
+        var grid = document.getElementById("vesselGrid"); if (grid) grid.scrollTop = 0;
+        startDbReadOnlyTutorialIfNeeded();
+    };
     window.__ebobNativeTutorial = {
         state: function () {
             var t = guidedGetActiveTutorialState();
@@ -13503,6 +13556,7 @@
     /* —— init —— */
     (function bootstrapBinventory() {
         if (wireScenarioGateIfNeeded()) return;
+        if (window.EbobClock) window.EbobClock.seed(0);
         loadState();
         if (
             activeTutorialMode === EBOB_TUTORIAL_MODE_DB_READ_ONLY ||
@@ -13590,8 +13644,8 @@
             target = which;
             menu.hidden = false;
             menu.setAttribute("aria-hidden", "false");
-            menu.style.left = Math.min(clientX, window.innerWidth - 210) + "px";
-            menu.style.top = Math.min(clientY, window.innerHeight - 48) + "px";
+            menu.style.left = Math.min(clientX, screenRight() - 210) + "px";
+            menu.style.top = Math.min(clientY, screenBottom() - 48) + "px";
             setTimeout(function () {
                 closeBtn.focus();
             }, 0);
@@ -13671,7 +13725,11 @@
             }
         });
     });
-    document.addEventListener("click", closeMenus);
+    /* a click on the eBob guide (its Next button, its card) is not a click in Binventory: the menu stays open */
+    document.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest(".eg-ui")) return;
+        closeMenus();
+    });
     menuRoots.forEach(function (root) {
         root.addEventListener("click", function (e) { e.stopPropagation(); });
     });
@@ -15942,8 +16000,8 @@
 
         function positionCtxMenu(clientX, clientY) {
             if (!svcCtxMenu) return;
-            svcCtxMenu.style.left = Math.min(clientX, window.innerWidth - 180) + "px";
-            svcCtxMenu.style.top = Math.min(clientY, window.innerHeight - 200) + "px";
+            svcCtxMenu.style.left = Math.min(clientX, screenRight() - 180) + "px";
+            svcCtxMenu.style.top = Math.min(clientY, screenBottom() - 200) + "px";
         }
 
         function updateCtxMenuState() {
@@ -16014,7 +16072,7 @@
 
         document.addEventListener("click", function (e) {
             if (!svcCtxMenu || svcCtxMenu.hidden) return;
-            if (e.target.closest && e.target.closest("#svcCtxMenu")) return;
+            if (e.target.closest && e.target.closest("#svcCtxMenu, .eg-ui")) return;
             if (shouldSuppressSvcCtxMenuDismissForTutorial(e)) return;
             hideCtxMenu();
         }, true);

@@ -25,6 +25,7 @@
         manual: { label: "Step by step", settle: 500, hold: 750, ring: 450 },
         picture: { label: "Picture", settle: 150, hold: 400, ring: 0 }
     };
+    var FAST = { label: "Fast", settle: 0, hold: 0, ring: 0 };
     var listeners = [];
 
     function load() {
@@ -69,7 +70,8 @@
         set: set,
         onChange: function (fn) { listeners.push(fn); },
         reduceMotion: reduceMotion,
-        pace: function () { return PACES[cur.pace]; },
+        /* while the slideshow does steps for you (app/slides.js), no waiting between them */
+        pace: function () { return window.__ebobSlideFast ? FAST : PACES[cur.pace]; },
         bigger: function () { if (cur.size < SIZES.length - 1) set("size", cur.size + 1); announce(); },
         smaller: function () { if (cur.size > 0) set("size", cur.size - 1); announce(); },
         resetSize: function () { set("size", DEFAULT_SIZE); announce(); },

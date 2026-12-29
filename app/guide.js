@@ -25,8 +25,12 @@
             if (!grid || !grid.children.length) return false;
             if (grid.querySelector(".vessel--initializing") && Date.now() - bootAt < 20000) return false;
             return true;
-        }
+        },
+        /* back to the sample site as it was when the page opened (slideshow Back) */
+        reset: function () { if (typeof window.__ebobSimReset !== "function") return false; window.__ebobSimReset(); return true; }
     };
+    /* the SmartBob-style shell (app/slides.js): every lesson is a slideshow of cards */
+    var SB = window.EbobSlides && window.EbobSlides.on ? window.EbobSlides : null;
     var PKEY = "ebob-guide-progress";
     var sp = new URLSearchParams(location.search);
     var lessonId = sp.get("lesson");
@@ -64,7 +68,8 @@
         var fab = document.getElementById("guideBackToMenu");
         if (fab) fab.classList.add("eg-hidden-fab");
     }
-    buildTopBar();
+    if (!SB) buildTopBar();
+    else { var fab0 = document.getElementById("guideBackToMenu"); if (fab0) fab0.classList.add("eg-hidden-fab"); }
     /* frmSplash and frmWait open centered on the Binventory window (as in Windows, CenterParent),
        so they line up with the window wherever the layout puts it */
     function syncWinCenter() {
@@ -103,6 +108,7 @@
         '<button type="button" class="eg-btn eg-next"><span>Next</span>' + ICON_NEXT + "</button>" +
         "</div>";
     document.body.appendChild(coach);
+    if (SB) coach.hidden = true;
     var Q = function (s) { return coach.querySelector(s); };
     var elCount = Q(".eg-count"), elBar = Q(".eg-bar"), elFill = Q(".eg-bar-fill"), elTitle = Q(".eg-title"), elMsg = Q(".eg-msg"),
         elHint = Q(".eg-hint"), elState = Q(".eg-state"), elStateText = Q(".eg-state-text"),
@@ -163,6 +169,7 @@
     }
     /* re-place the card as soon as its text or size changes, not on the next tick */
     function relayout() {
+        if (SB) return;
         if (!coach || S.finished || S.phase === "loading" || coach.hidden) return;
         var i = S.review >= 0 ? S.review : S.idx, st = steps[i], t = target(st);
         if (frozen(t)) return;
@@ -173,6 +180,7 @@
     function frozen(t) { return S.review < 0 && S.phase === "done" && !vis(t) && !!lastSpot; }
     var hintTimer = 0;
     function hint(text, strong) {
+        if (SB) { SB.hint(text); return; }
         elHint.textContent = text;
         elHint.classList.add("on");
         relayout();
@@ -193,9 +201,11 @@
         elFill.style.width = ((S.idx + (S.phase === "done" ? 1 : 0)) / steps.length * 100) + "%";
         elBar.setAttribute("aria-valuenow", String(S.idx));
         elBar.setAttribute("aria-valuetext", "Step " + (S.idx + 1) + " of " + steps.length);
+        if (SB && !reviewing) SB.show(i, { title: st.title, html: (typeof st.msg === "function" ? st.msg() : st.msg), last: i === steps.length - 1 });
         relayout();
     }
     function updateButtons() {
+        if (SB) return;   /* the slideshow draws its own buttons */
         var st = steps[S.idx];
         bBack.disabled = (S.review >= 0 ? S.review : S.idx) === 0;
         var nextOn = false, nextLabel = "Next";
@@ -213,7 +223,7 @@
     }
 
     function enter(i, opts) {
-        S.idx = i; S.phase = "entering"; S.enteredAt = now(); S.clicked = false; S.ack = false; S.missingSince = 0; S.review = -1; S.scrolled = false;
+        S.idx = i; S.phase = "entering"; S.enteredAt = now(); S.clicked = false; S.touched = false; S.ack = false; S.missingSince = 0; S.review = -1; S.scrolled = false;
         ring.className = "eg-ring"; hand.className = "eg-hand"; lastSpot = null;
         renderText(i, false);
         setState("wait", "Please wait");
@@ -235,6 +245,10 @@
     }
     function placeRing(t, st) {
         var r = targetRect(t);
+        if (SB) {   /* a table row can be wider than a phone: the circle ends at the edge of the screen */
+            var area = SB.stage(), edge = area.l + area.w - 12;
+            if (r.right > edge && r.left < edge - 40) { r.right = edge; r.width = r.right - r.left; }
+        }
         var pad = 5;
         ring.style.left = (r.left - pad) + "px";
         ring.style.top = (r.top - pad) + "px";
@@ -245,7 +259,8 @@
         /* the hand sits just outside the target, its fingertip touching the ring, so it never hides the target */
         var hw = hand.offsetWidth || 40, hh = hand.offsetHeight || 40;
         var tipX = r.left + Math.min(r.width * 0.6, r.width - 6);
-        var below = r.bottom + pad + hh + 4 <= window.innerHeight;
+        var sg = SB ? SB.stage() : null;
+        var below = r.bottom + pad + hh + 4 <= (sg ? sg.t + sg.h : window.innerHeight);
         hand.classList.toggle("eg-hand--up", !below);
         hand.style.left = Math.max(2, Math.min(window.innerWidth - hw - 2, tipX - hw * 0.42)) + "px";
         hand.style.top = (below ? r.bottom + pad : r.top - pad - hh) + "px";
@@ -359,6 +374,7 @@
     setTimeout(function () { document.documentElement.classList.add("eg-placed"); }, 2500); /* never leave the card hidden */
     var userMin = false, lastSR = null;
     function placeCoach(t, st) {
+        if (SB) { markPlaced(); return; }
         compose();
         var shell = document.getElementById(HOST.shellId);
         var sr = shell ? shell.getBoundingClientRect() : null;
@@ -423,7 +439,7 @@
                 }
                 enter(0, { quiet: true });
             }
-            else { setState("wait", "Binventory is starting"); placeCoach(null, null); return; }
+            else { setState("wait", "Binventory is starting"); if (SB) SB.wait(HOST.shellId === "instShell" ? "The installer is starting." : "Binventory is starting."); placeCoach(null, null); return; }
         }
         var i = S.review >= 0 ? S.review : S.idx;
         var st = steps[i];
@@ -432,8 +448,10 @@
         if (tv && !S.scrolled) {
             S.scrolled = true;
             var r0 = t.getBoundingClientRect();
-            if (r0.top < 56 || r0.bottom > window.innerHeight - 8) {
-                try { t.scrollIntoView({ block: "center", behavior: D.reduceMotion() ? "auto" : "smooth" }); } catch (e) {}
+            /* in the slideshow the practice area ends at the card (phones) or the bar (top) */
+            var sg = SB ? SB.stage() : null, lo = sg ? sg.t + 8 : 56, hi = sg ? sg.t + sg.h - 8 : window.innerHeight - 8;
+            if (r0.top < lo || r0.bottom > hi || (sg && (r0.left < sg.l || r0.right > sg.l + sg.w))) {
+                try { t.scrollIntoView({ block: "center", inline: "nearest", behavior: D.reduceMotion() ? "auto" : "smooth" }); } catch (e) {}
             }
         }
         if (tv) placeRing(t, st);
@@ -488,6 +506,8 @@
 
     function stepProgress(st, t) {
         if (S.phase === "ready") {
+            /* slideshow: a card stays until you tap its item or go on, also when its item is already set */
+            if (SB && !S.touched && !S.clicked && st.do !== "read" && st.do !== "wait") return;
             if (isDone(st, t)) {
                 S.phase = "done"; S.doneAt = now();
                 ring.classList.add("eg-ring--done"); hand.classList.remove("on");
@@ -504,6 +524,7 @@
                 setState("go", verb(st)); updateButtons(); return;
             }
             if (window.__ebobPictureLock) return;
+            if (SB && st.do === "wait") return;   /* the swipe moves on, not the clock */
             if (D.get().pace === "manual" && st.do !== "read" && !(S.idx + 1 >= steps.length && !vis(t))) return;
             var holdMs = S.idx + 1 >= steps.length && !vis(t) ? Math.min(450, D.pace().hold) : D.pace().hold;
             if (now() - S.doneAt >= holdMs) advance();
@@ -534,10 +555,11 @@
         else if (st.do === "wait") msg = "Wait. This step continues on its own.";
         else if (inTarget(e)) block = false;
         else msg = "Use the item in the red circle.";
-        if (!block) { if (e.type === "click") S.clicked = true; return; }
+        if (!block) { if (e.type === "click") S.clicked = true; if (/click|contextmenu/.test(e.type)) S.touched = true; return; }
         e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
         if (e.type === "pointerdown" || (e.type === "click" && now() - S.lastHintAt > 400)) { S.lastHintAt = now(); hint(msg, true); }
     }
+    ["input", "change"].forEach(function (t) { window.addEventListener(t, function (e) { if (!S.finished && S.phase === "ready" && inTarget(e)) S.touched = true; }, true); });
     ["pointerdown", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "auxclick"].forEach(function (t) {
         window.addEventListener(t, guard, true);
     });
@@ -591,7 +613,11 @@
     });
     function fire(t, type) { t.dispatchEvent(new Event(type, { bubbles: true })); }
     function doStep(st, t) {
-        if (st.do === "click") { t.click(); }
+        if (st.do === "click") {
+            /* an SVG icon has no click(): send a real click event */
+            if (typeof t.click === "function") t.click();
+            else t.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+        }
         else if (st.do === "type") { t.focus(); t.value = st.value; fire(t, "input"); fire(t, "change"); }
         else if (st.do === "select") {
             for (var i = 0; i < t.options.length; i++) {
@@ -615,6 +641,10 @@
         clearTimeout(hintTimer); elHint.classList.remove("on");
         var list = LS.lessons, at = list.indexOf(lesson), next = null;
         for (var k = at + 1; k < list.length; k++) { if (list[k].steps || list[k].scenario || list[k].doc) { next = list[k]; break; } }
+        if (SB) {
+            SB.finish({ outro: lesson.outro, next: next ? { title: next.title, href: lessonHref(next) } : null, again: lessonHref(lesson) });
+            return;
+        }
         var ov = document.createElement("div");
         ov.className = "eg-success eg-success--enter" + (HOST.shellId === "appShell" ? " eg-success--dim" : "");
         ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "egSuccessTitle");
@@ -654,7 +684,7 @@
                      hand: hand.classList.contains("on") ? R(hand) : null,
                      reading: readingEls(st).map(R), vw: window.innerWidth, vh: window.innerHeight };
         },
-        state: function () { return { lesson: lesson.id, idx: S.idx, total: steps.length, phase: S.phase, review: S.review, finished: S.finished }; },
+        state: function () { return { lesson: lesson.id, idx: S.idx, total: steps.length, phase: S.phase, "do": (steps[S.idx] || {})["do"], review: S.review, finished: S.finished }; },
         /* test hook: tag the current target so automated checks can find it */
         act: function () {
             if (S.finished) return "done";
@@ -664,6 +694,7 @@
             if (st.do === "read") { S.ack = true; return "ack"; }
             if (st.do === "wait") return "wait";
             if (!t) return "missing";
+            S.touched = true;
             doStep(st, t);
             if (st.do === "click") S.clicked = true;
             return "did";
@@ -678,6 +709,41 @@
         }
     };
 
+    /* ---- slideshow (app/slides.js) ----
+     * step() does this step in the practice screen, exactly as the PDF builder does, and lands on the next card.
+     * reset() puts the practice screen back the way it was when the page opened. Both run on the pretend clock. */
+    if (SB) {
+        var CK = window.EbobClock;
+        SB.start({
+            title: lesson.title, lessonId: lesson.id, total: steps.length,
+            step: function () {
+                var start = S.idx, spent = 0, acted = -9999;
+                if (S.finished || S.phase === "loading") return;
+                window.__ebobSlideFast = true;
+                try {
+                    while (!S.finished && S.idx <= start && spent < 30000) {
+                        if (S.phase === "done") advance();
+                        else if (S.phase === "ready" && spent - acted > 1500) { acted = spent; window.EbobGuide.act(); }
+                        if (S.finished || S.idx > start) break;
+                        CK.pass(60); spent += 60;
+                    }
+                    CK.pass(240);   /* windows have opened, the circle is in place */
+                    for (var ms = 0; ms < 5000 && vesselsLoading(); ms += 200) CK.pass(200);
+                } finally { window.__ebobSlideFast = false; }
+            },
+            reset: function () {
+                HOST.reset();
+                S.finished = false;
+                window.__ebobSlideFast = true;
+                try {
+                    if (typeof lesson.setup === "function") { try { lesson.setup(); } catch (e) {} }
+                    enter(0, { quiet: true });
+                    CK.pass(240);
+                } finally { window.__ebobSlideFast = false; }
+            }
+        });
+    }
+
     setInterval(tick, 60);
     window.addEventListener("resize", function () { lastSpot = null; lastSR = null; tick(); });
     window.addEventListener("scroll", tick, true);
@@ -686,6 +752,8 @@
     /* =================================================================
      *  Built-in troubleshooting scenarios
      * ================================================================= */
+    function vesselsLoading() { return [].some.call(document.querySelectorAll("#vesselGrid .vessel-status-val"), function (e) { return /^\s*loading/i.test(e.textContent); }); }
+
     function initScenario() {
         document.documentElement.classList.add("eg-scenario");
         var tip = document.getElementById("ebobTutorialTooltip");
@@ -787,7 +855,7 @@
             var s = st();
             return { native: true, idx: s ? s.index : -1, coach: R(tip), ring: R(document.getElementById("ebobTutorialCircle")), target: null, reading: [], vw: innerWidth, vh: innerHeight };
         }, state: function () { var s = st(); return s ? { idx: s.index, total: s.total, finished: s.completed, phase: s.pending ? "done" : "ready" } : null; } };
-        window.addEventListener("resize", placeNative);
+        if (!SB) window.addEventListener("resize", placeNative);
         function st() { return window.__ebobNativeTutorial ? window.__ebobNativeTutorial.state() : null; }
         function setNative(kind, text) { stateEl.className = "eg-state eg-state--" + kind + " eg-native-state"; stateEl.lastChild.textContent = text; }
         function showReview() {
@@ -810,13 +878,79 @@
         });
         window.addEventListener("ebobguide:native-blocked", function (e) {
             var d = e.detail || {};
+            if (SB) { SB.hint(d.done ? "Done." : (d.busy ? "One moment." : "Tap the item in the red circle, or swipe to go on.")); return; }
             hintEl.textContent = d.done ? "Done." : (d.busy ? "Wait for the red circle." : "Use the item in the red circle.");
             hintEl.classList.add("on");
             clearTimeout(ht); ht = setTimeout(function () { hintEl.classList.remove("on"); hintEl.textContent = ""; }, 3000);
             if (!D.reduceMotion()) { tip.classList.remove("eg-nudge"); void tip.offsetWidth; tip.classList.add("eg-nudge"); }
         });
+        /* slideshow: step() does this step in the practice screen, reset() starts the scenario over */
+        var shownIdx = -1;
+        /* the program has finished opening and the red circle is on its item (information steps have no circle) */
+        function circled() {
+            var s = st(); if (!s || s.completed) return true;
+            var pw = document.getElementById("pageWrap"), c = document.getElementById("ebobTutorialCircle");
+            if (pw && pw.classList.contains("startup-sequence-active")) return false;
+            if (vesselsLoading()) return false;
+            if ((s.steps[s.index] || {}).next) return true;
+            return !!(c && !c.classList.contains("ebob-tutorial-hidden") && c.getClientRects().length);
+        }
+        window.EbobGuide.circled = circled;   /* also used by app/pdf-capture.js */
+        function untilCircled() { for (var ms = 0; ms < 15000 && !circled(); ms += 250) window.EbobClock.pass(250); }
+        if (SB) {
+            SB.wait("Binventory is starting.");
+            SB.start({
+                title: scenarioLesson.title, lessonId: scenarioLesson.id, total: scenarioLesson.stepCount,
+                step: function () {
+                    var s = st(), P = window.EbobPdfCapture, CK = window.EbobClock; if (!s || s.completed || !P) return;
+                    var j = s.index;
+                    window.__ebobSlideFast = true;
+                    try {
+                        untilCircled();
+                        for (var tries = 0, spent = 0, acted = -9999; spent < 15000; spent += 350) {
+                            s = st();
+                            if (!s || s.completed || s.index > j) break;
+                            /* a second try only after the first has had its time: tapping Measure again starts it over */
+                            if (!s.pending && spent - acted >= 1400) {
+                                acted = spent;
+                                P.actNative(window);
+                                if (tries % 2 === 1) { P.fireEnter(document.querySelector((s.steps[j] || {}).input || "#cmdInput")); P.clickRing(document); }
+                                tries++;
+                            }
+                            CK.pass(350);
+                        }
+                        CK.pass(500);
+                        untilCircled();
+                    } finally { window.__ebobSlideFast = false; }
+                },
+                reset: function () {
+                    shownIdx = -1; markedDone = false;
+                    HOST.reset();
+                    window.EbobClock.pass(600);
+                    untilCircled();
+                }
+            });
+        }
         setInterval(function () {
             var s = st(); if (!s) return;
+            if (SB) {
+                if (s.completed) {
+                    if (!markedDone) {
+                        markedDone = true; markDone(scenarioLesson.id);
+                        var list = LS.lessons, k = list.indexOf(scenarioLesson) + 1, nx = list[k] || null;
+                        SB.finish({ outro: scenarioLesson.outro, next: nx ? { title: nx.title, href: lessonHref(nx) } : null, again: lessonHref(scenarioLesson) });
+                    }
+                    return;
+                }
+                if (s.index !== shownIdx && s.steps[s.index]) {
+                    shownIdx = s.index;
+                    var sp0 = s.steps[s.index];
+                    /* these steps are only numbered: the instruction itself is the heading */
+                    var plain = /^step\s*\w+$/i.test(sp0.title || "");
+                    SB.show(s.index, { title: plain ? sp0.message.replace(/\.$/, "") : sp0.title, html: plain ? "" : esc(sp0.message) });
+                }
+                return;
+            }
             if (s.completed) { if (!markedDone) { markedDone = true; markDone(scenarioLesson.id); } return; }
             if (s.index !== lastIdx) { lastIdx = s.index; enteredAt = now(); reviewAt = -1; showReview(); }
             backBtn.disabled = s.index === 0;

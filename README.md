@@ -4,18 +4,18 @@ Open `index.html` in a browser (it opens the practice screen, see below). Everyt
 
 ## Opening screen (same pattern as the 3D Install, BinDisc and CNCR guides)
 `index.html` opens the Binventory practice screen right away (`emulator.html`, free mode) with:
-- a **welcome card** over the live Binventory screen: "Welcome to the Binventory Workstation Guide", Get Started, and the red Troubleshooting corner button
-- a floating **"What would you like to do?"** box beside the Binventory window (same layout as the other guides: header with minimize, stacked buttons; in the eBob violet palette, 16px text that follows the text-size setting) with five choices: Install, upgrade or back up / Set up my site / Set up alarms and email / Readings and reports / Fix a problem. A choice opens its lessons in the same box, numbered by choice (2.1, 2.2 ...) so a tech can say "open 2.4". Numbers come from the order of the `CHOICES` lists, so adding a lesson at the end of a list keeps the others the same.
-- **Share a guide** (also on the welcome card), and copy buttons on every choice and lesson (see Sharing below). `emulator.html?do=<install|site|alerts|readings|trouble>` opens the box on that choice with no welcome card; `emulator.html?menu=1` opens the box with no welcome card (used by every lesson's Menu button and Back to menu).
-- `app/quickmenu.js`, `app/quickmenu.css`: the welcome card and the box. The five choices and their lesson ids are the `CHOICES` list at the top of `app/share.js`.
+- a home list, **"What do you need?"**: Install, upgrade or back up / Set up my site / Set up alarms and email / Readings and reports / Fix a problem, plus PDF guides and Practice on my own
+- **every lesson is a slideshow** (`app/slides.js`, `app/slides.css`): the practice screen with one short card. Swipe left or right, tap Back/Next, or use the arrow keys. Phone: screen on top, card below. PC (1350 px and wider): the step before, this step (live) and the step after in a row, with a big arrow at each end; 1000 to 1349 px: one card with the two arrows. The side pictures come from a hidden second copy of the page (`?peek=1`) that plays the lesson ahead. Tapping the circled item in the practice screen still works.
+- `emulator.html?do=<install|site|alerts|readings|trouble>` opens the home list on that choice; `emulator.html?menu=1` opens the home list. `lessons.html` goes there too.
+- `app/clock.js`: a clock the slideshow can stop and run ahead, so the next step is finished before it slides in. Going back shows a picture of the earlier step at once; the practice screen then starts over and redoes the steps underneath (`window.__ebobSimReset`, `HOST.reset`). None of this runs on `?pdf=1` pages.
+- `tools/check-slides.mjs` (every lesson, forward and back by touch, forward by tapping) and `tools/check-swipe.mjs` (gestures and frame times). The five choices and their lesson ids are the `CHOICES` list at the top of `app/share.js`.
 
 ## Vessel configuration (simple lessons + PDF)
 - Two plain-language lessons change a vessel that is already set up (Cem Silo 2); they do not add one. Every click and every typed value is its own step: **2.9 Configure a vessel: size and shape** (`vessel-shape`: Vessel > Vessel Maintenance > pick the vessel > Select > Type/Shape > Vessel Type, then Height (H) = straight wall, Width (W), Cone Height (CH), Outlet Width (OW) > Save > Close) and **2.10 Configure the contents (density)** (`vessel-contents`: Contents tab > product name > what density is > where to get it, best to worst: supplier, weigh a 1 ft x 1 ft x 1 ft box, look it up online > Use Product Density > units > density > Save > Close).
-- `pdf/Binventory1.0-Vessel-Configuration.pdf`: "Binventory 1.0 Vessel Configuration", laid out like the Binventory 2.0 guide PDF (cover, PART bands, STEP bands, header, footer, page numbers). It lists and pictures every step of both lessons, plus a "What to measure" table with the cone drawing and a density table. Linked from choice 2 in the menu box (with a copy-link button) and from the top of `lessons.html`.
+- `pdf/Binventory1.0-Vessel-Configuration.pdf`: "Binventory 1.0 Vessel Configuration", laid out like the Binventory 2.0 guide PDF (cover, PART bands, STEP bands, header, footer, page numbers). It lists and pictures every step of both lessons, plus a "What to measure" table with the cone drawing and a density table. Linked from choice 2 in the menu box.
 - Built by `tools/build-pdfs.mjs` together with the lesson PDFs (see PDF guides below).
 
 ## Files
-- `lessons.html`: the full lesson list (was the home page; linked from the box as "Full lesson list"). Start here (five numbered steps with check marks and a Continue button), Find a task (seven task tiles that open to their lessons, plus a title search), Advanced (for IT staff) and Reference, with one Display settings button
 - `app/home.js`, `app/home.css`: home page layout, task grouping and progress marks (lesson order and sections stay in `app/lessons.js`)
 - `emulator.html`: the Binventory Workstation emulator with the guide layer (`?lesson=<id>`, or `?tutorial=db-read-only` / `pending-unknown-status`)
 - `installer.html?lesson=<id>`: a working copy of the Binventory Workstation 1.0 Installer wizard, used by the Server/Host Install, Client Install, project import, Advanced (external SQL Server, add a site), upgrade lessons (`?mode=fresh|upgrade` to try it without a lesson). The upgrade lesson teaches the safe way: back up, choose Remove, restart, then do a normal install. It never uses the installer's Upgrade or Repair options. For a damaged install, remove, restart and install again
@@ -28,8 +28,8 @@ Open `index.html` in a browser (it opens the practice screen, see below). Everyt
 - `ebob-sim.js`: the emulator, generated by `tools/build.mjs` from the original. Changes: pacing hooks for the two built-in scenarios, and weight = volume x bulk density (or specific gravity x 62.428 lbs/cu ft) with unit conversion.
 
 ## Sharing (`app/share.js`)
-- **Share a guide** (welcome card, the menu box, `lessons.html`) opens one searchable list of every guide and the Vessel Configuration PDF. Each row: **Copy guide link**, **Copy PDF link**, **Copy both** (title and both links), **More** (open, download or email the PDF). Any element with `data-sharelist` opens it.
-- The same buttons are in the menu box, on `lessons.html` and in the lesson top bar. When the lesson title needs the room they fold into one **Share** button. Copying is one click: the button says Copied and nothing pops up.
+- **Share a guide** (the PDF guides row on the home list) opens one searchable list of every guide and the Vessel Configuration PDF. Each row: **Copy guide link**, **Copy PDF link**, **Copy both** (title and both links), **More** (open, download or email the PDF). Any element with `data-sharelist` opens it.
+- The share button in the red bar has the same buttons for the open lesson. When the lesson title needs the room they fold into one **Share** button. Copying is one click: the button says Copied and nothing pops up.
 - Links are always to the public site, even when copied from a local copy.
 
 ## PDF guides (every lesson)

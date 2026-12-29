@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#312e81" media="(prefers-color-scheme: dark)">
     <title>Binventory eBob Guide</title>
 <script src="app/pdf-boot.js"></script>
+<script src="app/clock.js"></script>
     <script>
     /* eBob Guide boot: no lesson or scenario -> practice screen with the quick menu; a lesson always runs on the sample site (free mode). */
     (function () {
@@ -29,6 +30,7 @@
     </script>
     <link rel="stylesheet" href="app/guide.css">
     <link rel="stylesheet" href="app/quickmenu.css">
+    <link rel="stylesheet" href="app/slides.css">
     <style>
         :root {
             --page-grad-a: #667eea;
@@ -105,7 +107,7 @@
             position: relative;
             z-index: 0;
             width: 100%;
-            max-width: min(1100px, calc(100vw - 32px));
+            max-width: min(1100px, calc(calc(var(--stw, 1vw) * 100) - 32px));
             flex: 0 0 auto;
             display: flex;
             flex-direction: column;
@@ -679,6 +681,9 @@
             width: 100%;
             box-sizing: border-box;
         }
+
+        /* a narrow window: the title keeps clear of the three buttons */
+        @media (max-width: 620px) { .title-bar .title { padding: 0 122px 0 6px; } }
 
         .title-btns {
             position: absolute;
@@ -1345,7 +1350,7 @@
             box-sizing: border-box;
             width: min(
                 500px,
-                calc(100vw - 32px),
+                calc(calc(var(--stw, 1vw) * 100) - 32px),
                 calc(var(--ebob-splash-cap-h) * 500 / 520)
             );
             aspect-ratio: 500 / 520;
@@ -1377,7 +1382,7 @@
             transform: translate(-50%, -50%);
             width: 380px;
             height: 144px;
-            max-width: calc(100vw - 24px);
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 24px);
             box-sizing: border-box;
             background: #fff;
             opacity: 0.6;
@@ -1743,8 +1748,8 @@
         /* Print Reports — frmReports ClientSize 507×251, FixedToolWindow */
         #backdropPrint .modal.modal-print-reports {
             box-sizing: border-box;
-            max-width: min(520px, calc(100vw - 32px));
-            width: min(520px, calc(100vw - 32px));
+            max-width: min(520px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            width: min(520px, calc(calc(var(--stw, 1vw) * 100) - 32px));
             max-height: min(90vh, 280px);
             overflow: hidden;
         }
@@ -1847,8 +1852,8 @@
 
         /* Wider than WinForms 308px: tutorial date inputs are 120px wide; row + buttons needs ~330px+ content */
         #backdropReportSystemError .modal.modal-ser {
-            width: min(392px, calc(100vw - 40px));
-            max-width: min(392px, calc(100vw - 40px));
+            width: min(392px, calc(calc(var(--stw, 1vw) * 100) - 40px));
+            max-width: min(392px, calc(calc(var(--stw, 1vw) * 100) - 40px));
             box-sizing: border-box;
             overflow-x: visible;
             overflow-y: visible;
@@ -3346,16 +3351,16 @@
         #appModalShellStack.modal.modal-lg,
         #appModalShellStack2.modal.modal-lg {
             box-sizing: border-box;
-            max-width: min(840px, calc(100vw - 32px));
+            max-width: min(840px, calc(calc(var(--stw, 1vw) * 100) - 32px));
         }
 
         #appModalShell.modal-report-preview {
-            max-width: min(640px, 96vw);
+            max-width: min(640px, calc(var(--stw, 1vw) * 96));
             width: 100%;
         }
 
         #appModalShell.modal-report-preview.modal-report-crystal {
-            max-width: min(920px, 98vw);
+            max-width: min(920px, calc(var(--stw, 1vw) * 98));
         }
 
         #appModalShell.modal-report-preview .body {
@@ -3553,8 +3558,8 @@
         /* Vessel Setup — frmVesselSetup ClientSize ~503×491; fixed shell so tab switches never resize the window */
         #appModalShell.modal-vessel-setup,
         #appModalShellStack.modal-vessel-setup {
-            width: min(503px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(503px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
             display: flex;
             flex-direction: column;
             height: min(560px, calc(100vh - 72px));
@@ -3576,7 +3581,7 @@
         /* Vessel Details — frmVesselDetails ClientSize 736×383; fixed shell so tab switch never resizes window */
         #appModalShell.modal-vessel-details {
             width: 736px;
-            max-width: min(736px, calc(100vw - 32px));
+            max-width: min(736px, calc(calc(var(--stw, 1vw) * 100) - 32px));
             min-width: 300px;
             background: var(--dialog-face);
             display: flex;
@@ -5526,8 +5531,8 @@
 
         /* Sensor Networks — frmSensorNetworks ClientSize 784×266, grid 654×218 */
         #appModalShell.modal-sn-networks {
-            width: min(784px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(784px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-sn-networks .body {
@@ -5633,8 +5638,8 @@
 
         /* Site Maintenance — frmSiteMaintenance: ClientSize 620×336, dgvSite 487×288 @ (12,36), FixedToolWindow */
         #appModalShell.modal-site-maintenance {
-            width: min(620px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(620px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-site-maintenance header {
@@ -5795,8 +5800,8 @@
 
         /* System Setup — frmSystem ClientSize 669×424 */
         #appModalShell.modal-system-setup {
-            width: min(669px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(669px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-system-setup .body {
@@ -5897,8 +5902,8 @@
         /* Site Setup — frmSiteSetup ClientSize 554×454, FixedToolWindow */
         #appModalShell.modal-site-setup,
         #appModalShellStack.modal-site-setup {
-            width: min(554px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(554px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-site-setup header,
@@ -6098,8 +6103,8 @@
         }
 
         #appModalShell.modal-command-prompt {
-            width: min(820px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(820px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-command-prompt.modal-command-prompt--max {
@@ -6296,8 +6301,8 @@
         /* frmScheduleMaintenance — ClientSize 584×336 (dgv 451×286 at 12,38; buttons at 474,*; Close at 474,301) */
         #appModalShell.modal-scheduler-maint,
         #appModalShellStack.modal-scheduler-maint {
-            width: min(584px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(584px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-scheduler-maint .body,
@@ -6383,8 +6388,8 @@
 
         /* frmEmailReports — ClientSize 507×251 (lbl 483×24 at 12,9; list 381×199 at 12,36; Select 100×23 at 398,37; Close 100×23 at 399,66) */
         #appModalShell.modal-email-reports {
-            width: min(520px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(520px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
             box-sizing: border-box;
         }
 
@@ -6400,8 +6405,8 @@
 
         /* frmEmailSetup — ClientSize 509×573 (Designer: lblTitle 12,9; chkEnable 24,36; grp SMTP 12,59; Auth 12,136; Addresses 12,262; Subject 12,339; Trailer 12,442; Save 291,538; Cancel 397,538) */
         #appModalShell.modal-email-setup {
-            width: min(533px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(533px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
             box-sizing: border-box;
         }
 
@@ -6604,8 +6609,8 @@
 
         /* frmUserMaintenance — ClientSize 859×336 (dgv 726×288 at 12,36; Select 749,36; Add New 749,65; Delete 749,94; Close 749,301) */
         #appModalShell.modal-user-maintenance {
-            width: min(875px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(875px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-user-maintenance .body {
@@ -6719,8 +6724,8 @@
         /* frmUserSetup — ClientSize 485×373 (grpUserInformation 461×156; grpUserAuthentication 461×137; Save 267,341; Cancel 373,341) */
         #appModalShell.modal-user-setup,
         #appModalShellStack.modal-user-setup {
-            width: min(501px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(501px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-user-setup .body,
@@ -6850,8 +6855,8 @@
 
         /* frmContactMaintenance — ClientSize 584×336 (dgv 451×288 at 12,38) */
         #appModalShell.modal-contact-maint {
-            width: min(584px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(584px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-contact-maint .body {
@@ -6959,8 +6964,8 @@
         /* frmContactSetup — ClientSize 485×173 */
         #appModalShell.modal-contact-setup,
         #appModalShellStack.modal-contact-setup {
-            width: min(501px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(501px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-contact-setup .body,
@@ -7031,8 +7036,8 @@
 
         /* frmGroupMaintenance — ClientSize 584×336 (dgv 456×286 at 12,38; same button strip as Scheduler) */
         #appModalShell.modal-group-maint {
-            width: min(584px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(584px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-group-maint .body {
@@ -7074,8 +7079,8 @@
         /* frmGroupSetup — ClientSize 485×253 */
         #appModalShell.modal-group-setup,
         #appModalShellStack.modal-group-setup {
-            width: min(485px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(485px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-group-setup .body,
@@ -7190,8 +7195,8 @@
         /* frmScheduleSetup — Measurement, ClientSize 485×338 */
         #appModalShell.modal-measurement-schedule,
         #appModalShellStack.modal-measurement-schedule {
-            width: min(485px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(485px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-measurement-schedule .body,
@@ -7448,8 +7453,8 @@
         /* frmScheduleGroup — ClientSize 584×439 (GroupBoxes 568×151; dgv 555×118; buttons y=205; Close 477,408) */
         #appModalShell.modal-schedule-group-assign,
         #appModalShellStack.modal-schedule-group-assign {
-            width: min(584px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(584px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-schedule-group-assign .body,
@@ -7554,8 +7559,8 @@
         /* frmVesselGroup — Assign Vessels (same layout as frmScheduleGroup / frmVesselGroup 584×439) */
         #appModalShell.modal-vessel-group-assign,
         #appModalShellStack2.modal-vessel-group-assign {
-            width: min(584px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(584px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-vessel-group-assign .body,
@@ -7657,8 +7662,8 @@
         }
 
         #appModalShell.modal-temp-group {
-            width: min(362px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(362px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #appModalShell.modal-temp-group .body {
@@ -7754,8 +7759,8 @@
         }
 
         #assignContactsShell {
-            width: min(520px, calc(100vw - 32px));
-            max-width: calc(100vw - 32px);
+            width: min(520px, calc(calc(var(--stw, 1vw) * 100) - 32px));
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
             box-sizing: border-box;
         }
 
@@ -7808,7 +7813,7 @@
 
         #snSetupShell {
             width: 443px;
-            max-width: calc(100vw - 32px);
+            max-width: calc(calc(var(--stw, 1vw) * 100) - 32px);
         }
 
         #snSetupShell .body {
@@ -8495,7 +8500,7 @@
             position: absolute;
             left: 0;
             bottom: calc(100% + 10px);
-            width: min(440px, 96vw);
+            width: min(440px, calc(var(--stw, 1vw) * 96));
             z-index: 902;
             display: block;
             background: #2d2d2d;
@@ -8509,7 +8514,7 @@
         }
 
         .win-start-menu.win-start-menu--search {
-            width: min(720px, 98vw);
+            width: min(720px, calc(var(--stw, 1vw) * 98));
         }
 
         .win-start-menu[hidden] {
@@ -9056,7 +9061,7 @@
             --ofi-text-dim: #999999;
             --ofi-accent: #3584e4;
             --ofi-sel: rgba(53, 132, 228, 0.35);
-            width: min(960px, 98vw);
+            width: min(960px, calc(var(--stw, 1vw) * 98));
             height: min(520px, 88vh);
             max-height: 88vh;
             background: var(--ofi-bg);
@@ -11214,7 +11219,7 @@
                     window.visualViewport && window.visualViewport.height > 0
                         ? window.visualViewport.height
                         : window.innerHeight;
-                var viewportSoft = Math.floor(vvh * 0.82);
+                var viewportSoft = root.classList.contains("sb-fit") ? 9999 : Math.floor(vvh * 0.82);
                 var h = Math.max(
                     COL_MIN,
                     Math.min(COL_SOFT_MAX, viewportSoft, Math.floor(available))
@@ -11251,6 +11256,7 @@
     <script src="ebob-sim.js"></script>
     <script src="app/display.js"></script>
     <script src="app/lessons.js"></script>
+    <script src="app/slides.js"></script>
     <script src="app/guide.js"></script>
     <script src="app/share.js"></script>
     <script src="app/quickmenu.js"></script>

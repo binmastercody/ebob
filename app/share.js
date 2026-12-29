@@ -251,7 +251,7 @@
     }
     function addTopButtons() {
         var lesson = currentLesson();
-        if (!lesson || document.documentElement.classList.contains("eg-home")) return;
+        if (!lesson || document.documentElement.classList.contains("eg-home") || document.documentElement.classList.contains("sb-on")) return;
         var bar = document.querySelector(".eg-toolbar");
         if (!bar) { setTimeout(addTopButtons, 60); return; }
         if (bar.querySelector(".sg-acts")) return;
